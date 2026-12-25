@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>깡다고 국어 | 초등 국어 게임</title>
+<meta name="description" content="초등학교 1학년 1학기부터 6학년 2학기까지, 학기별 맞춤법·속담·사자성어·어휘력에 맞춘 무료 국어 게임. 반대말부터 사자성어까지, 시간제한과 10연속 정답 도전으로 재미있게 복습하세요." />
+<link rel="canonical" href="https://kor.kkangdago.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="깡다고 국어 | 초등 국어 게임" />
+<meta property="og:description" content="초1-1부터 초6-2까지 학기별 국어 게임. 맞춤법·속담·사자성어 4지선다 도전" />
+<meta property="og:url" content="https://kor.kkangdago.com/" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#fdf6e9; --paper:#fffdf7; --ink:#22304a; --sub:#5b6a84; --line:#e8dcc4;
+    --navy:#1d3a6e; --coral:#ff6b5e; --yellow:#ffc93c; --mint:#2ec4a6; --blue:#3a86ff;
+    --good:#1a9e6b; --bad:#e5484d; --shadow:0 6px 0 rgba(34,48,74,.12);
+    --grid:rgba(58,134,255,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141b2c; --paper:#1d2740; --ink:#eef2fb; --sub:#a9b6cf; --line:#31405f;
+      --navy:#9db9ea; --shadow:0 6px 0 rgba(0,0,0,.35); --grid:rgba(140,175,255,.06);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      var(--bg);
+    background-size:28px 28px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:2.75rem}
+  .wrap{max-width:920px; margin:0 auto; padding:20px 16px 56px}
+
+  /* ---------- intro ---------- */
+  .intro{padding:10px 2px 4px}
+  .intro h1{
+    font-family:"Jua",sans-serif; font-weight:400; letter-spacing:.01em;
+    font-size:clamp(30px,6vw,44px); line-height:1.18; margin:0 0 10px;
+  }
+  .intro h1 .hl{color:var(--coral)}
+  .intro p{margin:0 0 16px; color:var(--sub); font-size:16px; line-height:1.6; max-width:640px}
+  .rules{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:26px}
+  .rule{
+    display:inline-flex; align-items:center; gap:7px; background:var(--paper);
+    border:2px solid var(--line); border-radius:999px; padding:7px 14px;
+    font-size:14px; font-weight:700;
+  }
+  .rule .dot{width:9px;height:9px;border-radius:50%;background:var(--yellow);flex:none}
+  .rule:nth-child(2) .dot{background:var(--mint)}
+  .rule:nth-child(3) .dot{background:var(--coral)}
+
+  /* ---------- level select ---------- */
+  .grade{margin-bottom:22px}
+  .grade-head{display:flex; align-items:baseline; gap:10px; margin:0 2px 10px}
+  .grade-head h2{font-family:"Jua",sans-serif; font-weight:400; font-size:24px; margin:0}
+  .grade-head span{color:var(--sub); font-size:13.5px; font-weight:600}
+  .sem-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .sem-card{
+    text-align:left; background:var(--paper); border:2.5px solid var(--ink);
+    border-radius:20px; padding:16px 16px 14px; box-shadow:var(--shadow);
+    color:var(--ink); display:flex; flex-direction:column; gap:8px; width:100%;
+    transition:transform .12s ease;
+  }
+  .sem-card:hover{transform:translateY(-2px)}
+  .sem-card:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(34,48,74,.15)}
+  .sem-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .sem-badge{
+    font-family:"Jua",sans-serif; font-size:21px; color:#fff; border-radius:12px;
+    padding:3px 13px 1px; background:var(--c,#3a86ff);
+  }
+  .sem-go{font-size:13px; font-weight:800; color:var(--c,#3a86ff); white-space:nowrap}
+  .sem-topics{font-size:15.5px; font-weight:700; line-height:1.45}
+  .sem-ex{font-size:13.5px; color:var(--sub); font-weight:600}
+  .sem-ex b{color:var(--ink)}
+
+  /* ---------- game ---------- */
+  #game{display:none}
+  #game.on{display:block}
+  .game-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+  .back-btn{
+    background:var(--paper); border:2px solid var(--line); border-radius:999px;
+    padding:6px 16px; font-size:14.5px; font-weight:800; color:var(--ink);
+  }
+  .level-title{font-family:"Jua",sans-serif; font-size:25px; margin-right:auto}
+  .level-title small{font-family:inherit; font-size:14px; color:var(--sub); margin-left:8px}
+  .timer-seg{display:flex; background:var(--paper); border:2px solid var(--line); border-radius:999px; padding:3px; gap:2px}
+  .timer-seg button{
+    border:0; background:transparent; border-radius:999px; padding:4px 12px;
+    font-size:13.5px; font-weight:800; color:var(--sub); min-height:36px;
+  }
+  .timer-seg button.sel{background:var(--navy); color:#fff}
+  @media (prefers-color-scheme: dark){ .timer-seg button.sel{color:#141b2c} }
+  .sound-btn{
+    background:var(--paper); border:2px solid var(--line); border-radius:999px;
+    width:44px; height:44px; font-size:18px; display:grid; place-items:center; padding:0;
+  }
+
+  .stats{display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:10px; margin-bottom:12px}
+  .stat{background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:10px 12px; text-align:center}
+  .stat .k{font-size:12px; font-weight:800; color:var(--sub); letter-spacing:.04em}
+  .stat .v{font-family:"Jua",sans-serif; font-size:26px; line-height:1.25; font-variant-numeric:tabular-nums}
+  .streak-dots{display:flex; justify-content:center; gap:2px; margin-top:5px; flex-wrap:wrap}
+  .streak-dots i{font-style:normal; font-size:17px; line-height:1; color:var(--line); display:block}
+  .streak-dots i.fill{color:var(--yellow); text-shadow:0 1px 0 rgba(0,0,0,.18)}
+
+  .timerbar{height:14px; background:var(--paper); border:2px solid var(--line); border-radius:999px; overflow:hidden; margin-bottom:14px; position:relative}
+  .timerbar .fill{height:100%; width:100%; background:var(--mint); border-radius:999px; transition:width .1s linear}
+  .timerbar.low .fill{background:var(--bad)}
+  .timerbar.off{opacity:.35}
+  .timer-sec{text-align:right; font-size:13px; font-weight:800; color:var(--sub); margin:-8px 2px 10px; font-variant-numeric:tabular-nums}
+  .timer-sec.low{color:var(--bad)}
+
+  .q-card{
+    background:var(--paper); border:2.5px solid var(--ink); border-radius:24px;
+    box-shadow:var(--shadow); padding:26px 20px 22px; text-align:center; margin-bottom:14px;
+    position:relative; overflow:hidden;
+  }
+  .q-label{
+    display:inline-block; font-size:13px; font-weight:800; color:#fff;
+    background:var(--c,#3a86ff); border-radius:999px; padding:4px 14px; margin-bottom:14px;
+  }
+  .q-text{
+    font-family:"Jua",sans-serif; font-size:clamp(30px,7.5vw,46px); line-height:1.3;
+    letter-spacing:.01em; word-break:keep-all; overflow-wrap:break-word;
+  }
+  .q-text.long{font-size:clamp(24px,5.5vw,34px)}
+  .q-sub{color:var(--sub); font-size:16px; font-weight:700; margin-top:8px; line-height:1.55; word-break:keep-all}
+  .speak-btn{
+    margin-top:14px; background:var(--paper); border:2px solid var(--line); border-radius:999px;
+    padding:6px 16px; font-size:14px; font-weight:800; color:var(--ink);
+  }
+  .q-card.shake{animation:shake .4s ease}
+  .q-card.pop{animation:pop .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){
+    .q-card.shake,.q-card.pop{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- choices ---------- */
+  .choices{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+  .choices.long{grid-template-columns:1fr}
+  .choice{
+    display:flex; align-items:center; gap:11px; text-align:left;
+    background:var(--paper); border:2.5px solid var(--ink); border-radius:18px;
+    padding:14px 16px; color:var(--ink); box-shadow:0 4px 0 rgba(34,48,74,.12);
+    font-family:"Jua",sans-serif; font-size:clamp(19px,4.5vw,23px); line-height:1.3;
+    word-break:keep-all; overflow-wrap:break-word; transition:transform .1s ease;
+  }
+  .choice:hover:not(:disabled){transform:translateY(-2px)}
+  .choice:active:not(:disabled){transform:translateY(2px); box-shadow:none}
+  .choice .no{
+    flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+    background:var(--line); color:var(--ink); font-size:16px;
+  }
+  .choice.right{border-color:var(--good); background:rgba(26,158,107,.14)}
+  .choice.right .no{background:var(--good); color:#fff}
+  .choice.wrong{border-color:var(--bad); background:rgba(229,72,77,.1)}
+  .choice.wrong .no{background:var(--bad); color:#fff}
+  .choice:disabled{cursor:default}
+  .choice.dim{opacity:.45}
+
+  .feedback{min-height:64px; text-align:center; padding:2px 6px}
+  .feedback .msg{font-family:"Jua",sans-serif; font-size:26px; line-height:1.3}
+  .feedback .msg.good{color:var(--good)}
+  .feedback .msg.bad{color:var(--bad)}
+  .feedback .detail{color:var(--sub); font-size:15px; font-weight:600; margin-top:5px; line-height:1.6}
+  .feedback .detail b{color:var(--ink)}
+  .next-btn{
+    margin-top:12px; border:0; border-radius:16px; padding:12px 34px;
+    background:var(--navy); color:#fff; font-family:"Jua",sans-serif; font-size:20px;
+  }
+  @media (prefers-color-scheme: dark){ .next-btn{color:#141b2c} }
+  .hint-btn{
+    background:none; border:0; color:var(--sub); font-size:14px; font-weight:800;
+    text-decoration:underline; text-underline-offset:3px; padding:8px 12px;
+  }
+  .hint-text{color:var(--sub); font-size:14.5px; font-weight:600; line-height:1.6; max-width:520px; margin:2px auto 0}
+
+  /* ---------- celebration ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,27,44,.55); display:none;
+    place-items:center; z-index:50; padding:20px;
+  }
+  .overlay.on{display:grid}
+  .celebrate{
+    background:var(--paper); border:3px solid var(--ink); border-radius:28px;
+    padding:34px 28px 28px; text-align:center; max-width:400px; width:100%;
+    box-shadow:0 10px 0 rgba(0,0,0,.2); position:relative; z-index:2;
+  }
+  .celebrate .trophy{font-size:60px; line-height:1}
+  .celebrate h2{font-family:"Jua",sans-serif; font-weight:400; font-size:34px; margin:12px 0 8px}
+  .celebrate p{color:var(--sub); font-weight:600; line-height:1.65; margin:0 0 20px}
+  .celebrate .row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+  .celebrate button{border-radius:16px; padding:12px 22px; font-family:"Jua",sans-serif; font-size:19px; border:0}
+  .celebrate .again{background:var(--coral); color:#fff; box-shadow:0 4px 0 #c94a40}
+  .celebrate .change{background:var(--paper); color:var(--ink); border:2.5px solid var(--ink)}
+  .confetti{position:fixed; top:-14px; width:10px; height:16px; z-index:51; pointer-events:none; border-radius:2px}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+
+  /* ---------- guide ---------- */
+  .guide{margin-top:44px}
+  .guide h2{font-family:"Jua",sans-serif; font-weight:400; font-size:28px; margin:0 0 6px}
+  .guide .lead{color:var(--sub); line-height:1.65; margin:0 0 18px; font-size:15.5px}
+  .guide-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .guide-card{background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 18px}
+  .guide-card h3{margin:0 0 6px; font-size:16.5px}
+  .guide-card h3 .tag{
+    font-family:"Jua",sans-serif; font-weight:400; color:#fff; border-radius:9px;
+    padding:2px 10px 0; margin-right:8px; font-size:15px; background:var(--c,#3a86ff);
+  }
+  .guide-card p{margin:0; color:var(--sub); font-size:14.5px; line-height:1.65}
+  .tips{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px}
+  .tip{background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 18px}
+  .tip h3{margin:0 0 6px; font-size:16px}
+  .tip p{margin:0; color:var(--sub); font-size:14.5px; line-height:1.65}
+  footer{margin-top:40px; text-align:center; color:var(--sub); font-size:13.5px; line-height:1.7}
+  footer a{color:inherit}
+
+  @media (max-width:640px){
+    .sem-grid{gap:9px}
+    .sem-card{padding:13px 12px 11px; border-radius:17px}
+    .sem-topics{font-size:14px}
+    .sem-ex{font-size:12.5px}
+    .guide-grid,.tips{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1.3fr 1fr; gap:8px}
+    .stat .v{font-size:22px}
+    .level-title{width:100%; order:-1}
+  }
+
+  .q-text .big{font-size:1.55em}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ===== level select ===== -->
+  <section id="home">
+    <div class="intro">
+      <h1>초등 국어, <span class="hl">학기별로</span><br />한 단계씩 도전해요</h1>
+      <p>초등학교 1학년 1학기부터 6학년 2학기까지, 교과에서 배우는 낱말과 맞춤법에 맞춰 12단계로 나눴어요. 반대말과 흉내 내는 말부터 속담·사자성어까지, 지금 배우는 학기를 골라도 좋고 지난 학기를 복습해도 좋아요.</p>
+      <div class="rules">
+        <span class="rule"><span class="dot"></span>한 문제 30~45초</span>
+        <span class="rule"><span class="dot"></span>10문제 연속 맞히면 성공</span>
+        <span class="rule"><span class="dot"></span>틀리면 연속 기록 초기화</span>
+      </div>
+    </div>
+    <div id="levels"></div>
+
+    <section class="guide">
+      <h2>학기별로 뭘 배우나요?</h2>
+      <p class="lead">국어는 낱말의 뜻을 아는 것에서 시작해 속담과 사자성어처럼 뜻이 숨어 있는 말까지 넓어져요. 맞춤법은 '왠지'와 '웬일'처럼 자주 헷갈리는 말부터 하나씩 잡으면 글쓰기가 한결 정확해져요. 지금 학기가 어렵게 느껴진다면 바로 앞 학기부터 다시 풀어보는 게 가장 빠른 길이에요.</p>
+      <div class="guide-grid" id="guideGrid"></div>
+      <div class="tips"><div class="tip"><h3>소리 내어 읽기</h3><p>문제를 풀 때 속담과 사자성어를 소리 내어 읽어보세요. 입으로 말해 본 표현은 글쓰기에서 자연스럽게 떠올라요. 읽어주기 버튼으로 문제도 들을 수 있어요.</p></div><div class="tip"><h3>짧게, 매일</h3><p>한 번에 오래 외우는 것보다 하루 10문제씩 꾸준히 푸는 쪽이 낱말이 잘 쌓여요. 10연속 도전이 딱 그 분량이에요.</p></div><div class="tip"><h3>틀린 맞춤법은 문장으로</h3><p>맞춤법을 틀렸다면 정답을 넣은 문장을 한 번 써 보세요. 낱말만 외우는 것보다 문장 속에서 익히는 게 오래 가요.</p></div></div>
+    </section>
+    <footer>깡다고 국어 · 초등 국어 게임 · 1학년 1학기부터 6학년 2학기까지 12단계</footer>
+  </section>
+
+  <!-- ===== game ===== -->
+  <section id="game" aria-label="국어 게임">
+    <div class="game-top">
+      <button class="back-btn" id="backBtn" type="button">← 학기 바꾸기</button>
+      <div class="level-title" id="levelTitle"></div>
+      <div class="timer-seg" role="group" aria-label="시간제한 선택">
+        <button type="button" data-sec="15">15초</button>
+        <button type="button" data-sec="30">30초</button>
+        <button type="button" data-sec="45">45초</button>
+        <button type="button" data-sec="0">끄기</button>
+      </div>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="소리 켜기 끄기">🔊</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">점수</div><div class="v" id="scoreV">0</div></div>
+      <div class="stat">
+        <div class="k">연속 정답 <span id="streakV">0</span> / 10</div>
+        <div class="streak-dots" id="streakDots"></div>
+      </div>
+      <div class="stat"><div class="k">맞힌 문제</div><div class="v" id="correctV">0</div></div>
+    </div>
+
+    <div class="timerbar" id="timerBar"><div class="fill" id="timerFill"></div></div>
+    <div class="timer-sec" id="timerSec">30초</div>
+
+    <div class="q-card" id="qCard">
+      <span class="q-label" id="qLabel">문제</span>
+      <div class="q-text" id="qText"></div>
+      <div class="q-sub" id="qSub"></div>
+      <button class="speak-btn" id="speakBtn" type="button" style="display:none">🔊 읽어주기</button>
+    </div>
+
+    <div class="choices" id="choices" role="group" aria-label="선택지"></div>
+
+    <div class="feedback" aria-live="polite">
+      <div class="msg" id="fbMsg"></div>
+      <div class="detail" id="fbDetail"></div>
+      <div id="fbAction"></div>
+      <div id="hintArea">
+        <button class="hint-btn" id="hintBtn" type="button">힌트 보기</button>
+        <div class="hint-text" id="hintText"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+  <div class="celebrate">
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <h2 id="celebTitle">10연속 성공!</h2>
+    <p id="celebText"></p>
+    <div class="row">
+      <button class="again" id="againBtn" type="button">계속 도전하기</button>
+      <button class="change" id="changeBtn" type="button">학기 바꾸기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var CONFIG={"speak": true};
+var LEVELS=[{"id": "1-1", "badge": "1-1", "group": "1학년", "groupNote": "반대말부터 문장 부호까지", "color": "#ff6b5e", "topics": "반대말 · 흉내 내는 말 · 문장 부호", "example": "'크다'의 반대말은?", "guide": "국어를 처음 배우는 단계예요. 크다-작다처럼 뜻이 반대인 말을 익히고, 멍멍·폴짝처럼 소리와 모습을 흉내 내는 말을 배워요. 문장 끝에 마침표와 물음표를 쓰는 법도 함께 익혀요.", "banks": [{"label": "반대말", "pairs": [["크다", "작다"], ["길다", "짧다"], ["높다", "낮다"], ["많다", "적다"], ["빠르다", "느리다"], ["밝다", "어둡다"], ["무겁다", "가볍다"], ["넓다", "좁다"], ["덥다", "춥다"], ["새롭다", "낡다"]], "fwd": "'{a}'의 반대말은?", "rev": "'{b}'의 반대말은?", "hint": "뜻이 정반대인 말을 골라보세요.", "explain": "'{a}'의 반대말은 '{b}'이에요."}, {"label": "흉내 내는 말", "pairs": [["멍멍", "개가 짖는 소리"], ["야옹", "고양이가 우는 소리"], ["꽥꽥", "오리가 우는 소리"], ["폴짝", "가볍게 뛰는 모습"], ["반짝반짝", "빛이 빛나는 모습"], ["살금살금", "조용히 걷는 모습"], ["주룩주룩", "비가 내리는 모습"], ["데굴데굴", "둥근 것이 구르는 모습"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 말은?|{b}", "hint": "소리나 모습을 흉내 낸 말이에요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}], "items": [{"label": "문장 부호", "text": "나는 학교에 가요___", "sub": "문장 끝에 알맞은 부호는?", "correct": ".", "wrong": ["?", "!", ","], "hint": "알려 주는 문장 끝에는 마침표를 써요.", "explain": "알려 주는 문장 끝에는 마침표를 써요.", "say": ""}, {"label": "문장 부호", "text": "너는 어디에 가니___", "sub": "묻는 문장 끝에 알맞은 부호는?", "correct": "?", "wrong": [".", "!", ","], "hint": "묻는 문장 끝에는 물음표를 써요.", "explain": "묻는 문장 끝에는 물음표를 써요.", "say": ""}, {"label": "문장 부호", "text": "와, 정말 멋지다___", "sub": "놀란 마음을 나타낼 때 쓰는 부호는?", "correct": "!", "wrong": [".", "?", ","], "hint": "놀람이나 기쁨을 나타낼 때는 느낌표를 써요.", "explain": "놀람이나 기쁨을 나타낼 때는 느낌표를 써요.", "say": ""}, {"label": "문장 부호", "text": "사과, 배, 포도를 샀어요.", "sub": "쉼표(,)는 언제 쓸까요?", "correct": "낱말을 나란히 쓸 때", "wrong": ["문장이 끝날 때", "물을 때", "놀랄 때"], "hint": "쉼표는 낱말을 나란히 이어 쓸 때 써요.", "explain": "쉼표는 낱말을 나란히 이어 쓸 때 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "학교", "wrong": ["학꾜", "하교", "학교오"], "hint": "소리 나는 대로 쓰지 않고 원래 모양대로 써요.", "explain": "소리 나는 대로 쓰지 않고 원래 모양대로 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "사과", "wrong": ["사꽈", "싸과", "사과아"], "hint": "받침이 없는 낱말이에요.", "explain": "받침이 없는 낱말이에요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "친구", "wrong": ["친구우", "칭구", "친꾸"], "hint": "받침 'ㄴ'이 들어가는 낱말이에요.", "explain": "받침 'ㄴ'이 들어가는 낱말이에요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "우유", "wrong": ["우유우", "우류", "오유"], "hint": "소와 관련된 마실 것이에요.", "explain": "소와 관련된 마실 것이에요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "나는 학교에 가요.", "wrong": ["나는학교에 가요.", "나는 학교에가요.", "나는학교에가요."], "hint": "낱말과 낱말 사이는 띄어 써요.", "explain": "낱말과 낱말 사이는 띄어 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "동생이 밥을 먹어요.", "wrong": ["동생이밥을 먹어요.", "동생이 밥을먹어요.", "동생이밥을먹어요."], "hint": "누가, 무엇을, 어떻게 하는지 낱말마다 띄어요.", "explain": "누가, 무엇을, 어떻게 하는지 낱말마다 띄어요.", "say": ""}], "time": 45}, {"id": "1-2", "badge": "1-2", "group": "1학년", "groupNote": "반대말부터 문장 부호까지", "color": "#ff8a3d", "topics": "비슷한말 · 높임말 · 띄어쓰기", "example": "'기쁘다'와 비슷한 말은?", "guide": "뜻이 비슷한 말을 찾아보며 낱말을 늘려 가는 단계예요. 어른께 쓰는 높임말과, 낱말 사이를 띄어 쓰는 기본 규칙도 익혀요.", "banks": [{"label": "비슷한말", "pairs": [["기쁘다", "즐겁다"], ["크다", "커다랗다"], ["예쁘다", "곱다"], ["빠르다", "재빠르다"], ["맛있다", "맛나다"], ["조용하다", "고요하다"], ["튼튼하다", "단단하다"], ["따뜻하다", "포근하다"]], "fwd": "'{a}'와(과) 뜻이 비슷한 말은?", "rev": "'{b}'와(과) 뜻이 비슷한 말은?", "hint": "뜻이 거의 같은 말을 골라보세요.", "explain": "'{a}'와(과) '{b}'은(는) 뜻이 비슷한 말이에요."}, {"label": "반대말", "pairs": [["열다", "닫다"], ["올라가다", "내려가다"], ["웃다", "울다"], ["앉다", "서다"], ["주다", "받다"], ["사다", "팔다"], ["앞", "뒤"], ["안", "밖"]], "fwd": "'{a}'의 반대말은?", "rev": "'{b}'의 반대말은?", "hint": "뜻이 정반대인 말을 골라보세요.", "explain": "'{a}'의 반대말은 '{b}'이에요."}], "items": [{"label": "높임말", "text": "할머니께서 ___ 계세요.", "sub": "", "correct": "주무시고", "wrong": ["자고", "먹고", "놀고"], "hint": "어른이 자는 것은 '주무시다'라고 해요.", "explain": "어른이 자는 것은 '주무시다'라고 해요.", "say": ""}, {"label": "높임말", "text": "아버지께서 밥을 ___ .", "sub": "", "correct": "드세요", "wrong": ["먹어요", "마셔요", "봐요"], "hint": "어른이 먹는 것은 '드시다'라고 해요.", "explain": "어른이 먹는 것은 '드시다'라고 해요.", "say": ""}, {"label": "높임말", "text": "선생님께서 교실에 ___ .", "sub": "", "correct": "계세요", "wrong": ["있어요", "가요", "와요"], "hint": "어른이 있는 것은 '계시다'라고 해요.", "explain": "어른이 있는 것은 '계시다'라고 해요.", "say": ""}, {"label": "맞춤법", "text": "어제 공원에 ___ .", "sub": "", "correct": "갔다", "wrong": ["갓다", "갔따", "가다아"], "hint": "지난 일을 나타낼 때 쓰는 모양이에요.", "explain": "지난 일은 '갔다'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "밥을 다 ___ .", "sub": "", "correct": "먹었다", "wrong": ["먹엇다", "먹어따", "먹다아"], "hint": "지난 일을 나타낼 때 쓰는 모양이에요.", "explain": "지난 일은 '먹었다'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "깨끗하다", "wrong": ["깨끗타", "깨끗하다아", "깨끄하다"], "hint": "받침 'ㅅ'이 들어가는 낱말이에요.", "explain": "받침 'ㅅ'이 들어가는 낱말이에요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "나는 책을 읽어요.", "wrong": ["나는책을 읽어요.", "나는 책을읽어요.", "나는책을읽어요."], "hint": "낱말과 낱말 사이는 띄어 써요.", "explain": "낱말과 낱말 사이는 띄어 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "우리 집에 강아지가 있어요.", "wrong": ["우리집에 강아지가 있어요.", "우리 집에강아지가 있어요.", "우리 집에 강아지가있어요."], "hint": "'우리'와 '집'은 다른 낱말이라 띄어 써요.", "explain": "'우리'와 '집'은 다른 낱말이라 띄어 써요.", "say": ""}, {"label": "문장 부호", "text": "동생이 \"같이 놀자.\"라고 말했어요.", "sub": "큰따옴표(\"\")는 언제 쓸까요?", "correct": "말한 내용을 그대로 쓸 때", "wrong": ["물을 때", "문장이 끝날 때", "낱말을 나란히 쓸 때"], "hint": "큰따옴표는 말한 내용을 그대로 적을 때 써요.", "explain": "큰따옴표는 말한 내용을 그대로 적을 때 써요.", "say": ""}, {"label": "문장 부호", "text": "너도 같이 갈래___", "sub": "묻는 문장 끝에 알맞은 부호는?", "correct": "?", "wrong": [".", "!", ","], "hint": "묻는 문장 끝에는 물음표를 써요.", "explain": "묻는 문장 끝에는 물음표를 써요.", "say": ""}], "time": 45}, {"id": "2-1", "badge": "2-1", "group": "2학년", "groupNote": "속담과 헷갈리는 맞춤법", "color": "#f5a623", "topics": "속담 · 반대말 · 헷갈리는 맞춤법", "example": "'가는 말이 고와야…'의 뜻은?", "guide": "속담을 처음 만나는 단계예요. 짧은 말 속에 담긴 뜻을 생각해 보고, '왠지'와 '웬일'처럼 어른도 헷갈리는 맞춤법을 하나씩 익혀요.", "banks": [{"label": "속담", "pairs": [["가는 말이 고와야 오는 말이 곱다", "내가 먼저 좋게 말해야 상대도 좋게 말한다"], ["티끌 모아 태산", "작은 것도 모이면 크게 된다"], ["소 잃고 외양간 고친다", "일이 잘못된 뒤에야 뒤늦게 대비한다"], ["우물 안 개구리", "세상을 좁게만 아는 사람"], ["호랑이도 제 말 하면 온다", "말하던 사람이 마침 나타난다"], ["백지장도 맞들면 낫다", "쉬운 일도 함께하면 더 쉽다"], ["낮말은 새가 듣고 밤말은 쥐가 듣는다", "아무도 없는 곳에서도 말조심해야 한다"], ["원숭이도 나무에서 떨어진다", "잘하는 사람도 실수할 때가 있다"]], "fwd": "다음 속담의 뜻은?|{a}", "rev": "다음 뜻에 맞는 속담은?|{b}", "hint": "속담이 쓰이는 상황을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}, {"label": "반대말", "pairs": [["어렵다", "쉽다"], ["가깝다", "멀다"], ["두껍다", "얇다"], ["굵다", "가늘다"], ["깊다", "얕다"], ["세다", "약하다"], ["부지런하다", "게으르다"], ["용감하다", "겁이 많다"]], "fwd": "'{a}'의 반대말은?", "rev": "'{b}'의 반대말은?", "hint": "뜻이 정반대인 말을 골라보세요.", "explain": "'{a}'의 반대말은 '{b}'이에요."}], "items": [{"label": "맞춤법", "text": "___ 오늘은 기분이 좋아요.", "sub": "", "correct": "왠지", "wrong": ["웬지", "왠찌", "웬찌"], "hint": "'왜인지'가 줄어든 말이에요.", "explain": "'왜인지'가 줄어든 말이라 '왠지'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "이게 ___ 일이야?", "sub": "", "correct": "웬", "wrong": ["왠", "웬지", "왠일"], "hint": "'어떠한'이라는 뜻일 때는 '웬'이라고 써요.", "explain": "'어떠한'이라는 뜻일 때는 '웬'이라고 써요.", "say": ""}, {"label": "맞춤법", "text": "며칠 뒤에 다시 만나자.", "sub": "올바른 표기는?", "correct": "며칠", "wrong": ["몇일", "며일", "몇칠"], "hint": "날짜를 묻는 말이에요. 소리 나는 대로 쓰지 않아요.", "explain": "날짜를 물을 때는 '며칠'이라고 써요.", "say": ""}, {"label": "맞춤법", "text": "___ 만나서 반가워요.", "sub": "", "correct": "오랜만에", "wrong": ["오랫만에", "오랜만해", "오랫만해"], "hint": "'오래간만'이 줄어든 말이라 '오랜만'이라고 써요.", "explain": "'오래간만'이 줄어든 말이라 '오랜만'이라고 써요.", "say": ""}, {"label": "맞춤법", "text": "버스가 ___ 지나갔어요.", "sub": "", "correct": "금세", "wrong": ["금새", "금세에", "금새에"], "hint": "'금시에'가 줄어든 말이에요.", "explain": "'금시에'가 줄어든 말이라 '금세'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "___ 다시 올게요.", "sub": "", "correct": "이따가", "wrong": ["있다가", "이따까", "잇다가"], "hint": "조금 뒤라는 뜻의 말이에요.", "explain": "조금 뒤라는 뜻은 '이따가'라고 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "나는 수영을 할 수 있어요.", "wrong": ["나는 수영을 할수 있어요.", "나는 수영을할 수 있어요.", "나는수영을 할 수 있어요."], "hint": "'수'는 띄어 쓰는 말이에요.", "explain": "'수'는 띄어 쓰는 말이에요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "책을 읽는 것을 좋아해요.", "wrong": ["책을읽는 것을 좋아해요.", "책을 읽는것을 좋아해요.", "책을 읽는 것을좋아해요."], "hint": "'것'은 앞말과 띄어 써요.", "explain": "'것'은 앞말과 띄어 써요.", "say": ""}, {"label": "맞춤법", "text": "손을 ___ 씻어요.", "sub": "", "correct": "깨끗이", "wrong": ["깨끗히", "깨끄시", "깨끗히이"], "hint": "받침이 'ㅅ'인 말 뒤에는 '-이'를 붙여요.", "explain": "받침이 'ㅅ'인 말 뒤에는 '-이'를 붙여요.", "say": ""}, {"label": "맞춤법", "text": "방을 ___ 치웠어요.", "sub": "", "correct": "꼼꼼히", "wrong": ["꼼꼼이", "꼼꼬미", "꼼꼼히이"], "hint": "'-히'가 붙는 말이에요.", "explain": "'-히'가 붙는 말이 더 많아요. 꼼꼼히는 '-히'예요.", "say": ""}], "time": 45}, {"id": "2-2", "badge": "2-2", "group": "2학년", "groupNote": "속담과 헷갈리는 맞춤법", "color": "#e8b400", "topics": "비슷한말 · 낱말의 뜻 · 문장 부호", "example": "'소중하다'와 비슷한 말은?", "guide": "비슷한말을 찾아 낱말의 뜻을 넓히고, 쉼표와 따옴표를 바르게 쓰는 법을 익혀요. '안'과 '않'처럼 소리가 비슷한 말도 구별해 봐요.", "banks": [{"label": "비슷한말", "pairs": [["소중하다", "귀하다"], ["신나다", "들뜨다"], ["걱정하다", "염려하다"], ["자랑하다", "뽐내다"], ["놀라다", "깜짝하다"], ["도와주다", "거들다"], ["모으다", "수집하다"], ["고르다", "선택하다"]], "fwd": "'{a}'와(과) 뜻이 비슷한 말은?", "rev": "'{b}'와(과) 뜻이 비슷한 말은?", "hint": "뜻이 거의 같은 말을 골라보세요.", "explain": "'{a}'와(과) '{b}'은(는) 뜻이 비슷한 말이에요."}, {"label": "낱말의 뜻", "pairs": [["약속", "앞으로 할 일을 정해 두는 것"], ["용기", "무서움을 이겨 내는 마음"], ["배려", "다른 사람을 생각해 주는 마음"], ["노력", "힘을 다해 애쓰는 것"], ["습관", "늘 되풀이해서 몸에 밴 행동"], ["계획", "앞으로 할 일을 미리 정하는 것"], ["실수", "잘못하거나 틀리는 것"], ["칭찬", "잘한 것을 좋게 말해 주는 것"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 말은?|{b}", "hint": "말의 뜻을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}], "items": [{"label": "맞춤법", "text": "오늘은 학교에 ___ 가요.", "sub": "", "correct": "안", "wrong": ["않", "안ㄴ", "않ㄴ"], "hint": "'아니'가 줄어든 말은 '안'이라고 써요.", "explain": "'아니'가 줄어든 말은 '안'이라고 써요.", "say": ""}, {"label": "맞춤법", "text": "숙제를 하지 ___ 았어요.", "sub": "", "correct": "않", "wrong": ["안", "않ㄴ", "안ㄴ"], "hint": "'아니하다'가 줄어든 말은 '않다'라고 써요.", "explain": "'아니하다'가 줄어든 말은 '않다'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "비가 오면 소풍을 못 ___ .", "sub": "", "correct": "가게 돼요", "wrong": ["가게 되요", "가게 돼여", "가게 되여"], "hint": "'되어'가 줄어든 말은 '돼'라고 써요.", "explain": "'되어'가 줄어든 말은 '돼'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "나는 의사가 ___ 싶어요.", "sub": "", "correct": "되고", "wrong": ["돼고", "되구", "돼구"], "hint": "'돼'는 '되어'가 줄어든 말이라 뒤에 다른 말이 이어지면 '되'를 써요.", "explain": "'돼'는 '되어'가 줄어든 말이라 뒤에 다른 말이 이어지면 '되'를 써요.", "say": ""}, {"label": "문장 부호", "text": "엄마가 '조심해.'라고 하셨어요.", "sub": "작은따옴표('')는 언제 쓸까요?", "correct": "마음속 생각이나 강조할 말을 쓸 때", "wrong": ["묻는 문장 끝에", "낱말을 나란히 쓸 때", "문장이 끝날 때"], "hint": "작은따옴표는 마음속 생각이나 특별히 강조할 말을 나타낼 때 써요.", "explain": "작은따옴표는 마음속 생각이나 특별히 강조할 말을 나타낼 때 써요.", "say": ""}, {"label": "문장 부호", "text": "사과, 배, 그리고 포도를 샀다.", "sub": "쉼표가 쓰인 까닭은?", "correct": "낱말을 나란히 이었기 때문에", "wrong": ["묻는 문장이라서", "놀란 마음이라서", "문장이 끝나서"], "hint": "쉼표는 낱말을 나란히 이어 쓸 때 써요.", "explain": "쉼표는 낱말을 나란히 이어 쓸 때 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "어떡해", "wrong": ["어떻해", "어떡게", "어뜩해"], "hint": "'어떻게 해'가 줄어든 말이에요.", "explain": "'어떻게 해'가 줄어든 말이라 '어떡해'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "이 문제를 ___ 풀지?", "sub": "", "correct": "어떻게", "wrong": ["어떡해", "어떻해", "어떠케"], "hint": "방법을 묻는 말이에요.", "explain": "방법을 물을 때는 '어떻게'라고 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "할머니 댁에 다녀왔어요.", "wrong": ["할머니댁에 다녀왔어요.", "할머니 댁에다녀왔어요.", "할머니댁에다녀왔어요."], "hint": "'할머니'와 '댁'은 띄어 써요.", "explain": "'할머니'와 '댁'은 띄어 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "나는 밥을 먹고 학교에 갔어요.", "wrong": ["나는 밥을먹고 학교에 갔어요.", "나는밥을 먹고 학교에 갔어요.", "나는 밥을 먹고학교에 갔어요."], "hint": "낱말과 낱말 사이는 띄어 써요.", "explain": "낱말과 낱말 사이는 띄어 써요.", "say": ""}], "time": 45}, {"id": "3-1", "badge": "3-1", "group": "3학년", "groupNote": "속담·사자성어와 어휘력", "color": "#2ec4a6", "topics": "속담 · 낱말의 뜻 · 되/돼와 안/않", "example": "'발 없는 말이…'의 뜻은?", "guide": "속담의 뜻을 상황과 연결해 이해하고, 글쓰기에서 자주 틀리는 '되/돼'와 '안/않'을 확실히 구별하는 단계예요.", "banks": [{"label": "속담", "pairs": [["발 없는 말이 천 리 간다", "말은 순식간에 멀리 퍼진다"], ["등잔 밑이 어둡다", "가까운 곳의 일을 오히려 모른다"], ["가는 날이 장날", "뜻밖에 일이 딱 맞아떨어진다"], ["고생 끝에 낙이 온다", "힘든 일을 겪은 뒤에 즐거운 일이 생긴다"], ["구슬이 서 말이라도 꿰어야 보배", "좋은 것도 다듬어 써야 가치가 있다"], ["돌다리도 두들겨 보고 건너라", "익숙한 일도 조심해서 하라"], ["말 한마디에 천 냥 빚을 갚는다", "말을 잘하면 큰 어려움도 해결된다"], ["세 살 버릇 여든까지 간다", "어릴 때 습관이 평생 간다"], ["하늘의 별 따기", "하기가 매우 어렵다"], ["쥐구멍에도 볕 들 날 있다", "힘든 사람에게도 좋은 날이 온다"]], "fwd": "다음 속담의 뜻은?|{a}", "rev": "다음 뜻에 맞는 속담은?|{b}", "hint": "속담이 쓰이는 상황을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}, {"label": "낱말의 뜻", "pairs": [["관찰", "자세히 살펴보는 것"], ["비교", "둘을 견주어 보는 것"], ["설명", "알기 쉽게 풀어 말하는 것"], ["조사", "자세히 알아보는 것"], ["발표", "여러 사람 앞에서 말하는 것"], ["토론", "서로 의견을 나누며 따지는 것"], ["이해", "뜻을 알아차리는 것"], ["기억", "잊지 않고 머릿속에 두는 것"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 말은?|{b}", "hint": "말의 뜻을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}], "items": [{"label": "맞춤법", "text": "커서 선생님이 ___ 거예요.", "sub": "", "correct": "될", "wrong": ["됄", "될꺼", "됄꺼"], "hint": "'되어'가 줄어든 말이 아니므로 '될'이라고 써요.", "explain": "'되어'가 줄어든 말이 아니므로 '될'이라고 써요.", "say": ""}, {"label": "맞춤법", "text": "그렇게 하면 ___ .", "sub": "", "correct": "안 돼요", "wrong": ["안 되요", "안 돼여", "안 되여"], "hint": "'되어'가 줄어든 말은 '돼'예요.", "explain": "'되어'가 줄어든 말은 '돼'예요.", "say": ""}, {"label": "맞춤법", "text": "비가 ___ 오면 좋겠어요.", "sub": "", "correct": "안", "wrong": ["않", "안ㄴ", "않ㄴ"], "hint": "'아니'가 줄어든 말은 '안'이에요.", "explain": "'아니'가 줄어든 말은 '안'이에요.", "say": ""}, {"label": "맞춤법", "text": "그는 거짓말을 하지 ___ .", "sub": "", "correct": "않아요", "wrong": ["안아요", "않아여", "안아여"], "hint": "'아니하다'가 줄어든 말은 '않다'예요.", "explain": "'아니하다'가 줄어든 말은 '않다'예요.", "say": ""}, {"label": "맞춤법", "text": "___ 일로 왔니?", "sub": "", "correct": "웬", "wrong": ["왠", "웬지", "왠일"], "hint": "'어떠한'이라는 뜻일 때는 '웬'이에요.", "explain": "'어떠한'이라는 뜻일 때는 '웬'이에요.", "say": ""}, {"label": "맞춤법", "text": "___ 마음이 설레어요.", "sub": "", "correct": "왠지", "wrong": ["웬지", "왠찌", "웬찌"], "hint": "'왜인지'가 줄어든 말이에요.", "explain": "'왜인지'가 줄어든 말은 '왠지'예요.", "say": ""}, {"label": "맞춤법", "text": "마음이 두근두근 ___ .", "sub": "", "correct": "설레어요", "wrong": ["설레이어요", "설레여요", "설레요오"], "hint": "'설레이다'가 아니라 '설레다'가 바른말이에요.", "explain": "'설레다'가 바른말이라 '설레어요'라고 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "먹을 만큼만 담으세요.", "wrong": ["먹을만큼만 담으세요.", "먹을 만큼 만 담으세요.", "먹을만큼 만 담으세요."], "hint": "'만큼'은 앞말과 띄어 써요.", "explain": "'만큼'은 앞말과 띄어 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "아는 대로 말해 보세요.", "wrong": ["아는대로 말해 보세요.", "아는 대 로 말해 보세요.", "아는대로말해 보세요."], "hint": "'대로'는 앞말과 띄어 써요.", "explain": "'대로'는 앞말과 띄어 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "며칠", "wrong": ["몇일", "며일", "몇칠"], "hint": "날짜를 묻는 말이에요. 소리 나는 대로 쓰지 않아요.", "explain": "날짜를 물을 때는 '며칠'이라고 써요.", "say": ""}], "time": 30}, {"id": "3-2", "badge": "3-2", "group": "3학년", "groupNote": "속담·사자성어와 어휘력", "color": "#1a9e6b", "topics": "사자성어 입문 · 관용 표현 · 띄어쓰기", "example": "'일석이조'의 뜻은?", "guide": "네 글자로 이루어진 사자성어를 처음 배우는 단계예요. '발이 넓다'처럼 낱말 그대로의 뜻과 다른 관용 표현도 함께 익혀요.", "banks": [{"label": "사자성어", "pairs": [["일석이조", "한 가지 일로 두 가지 이익을 얻음"], ["십중팔구", "열이면 여덟아홉은 그러함"], ["이심전심", "말하지 않아도 서로 마음이 통함"], ["유비무환", "미리 준비하면 걱정이 없음"], ["다다익선", "많으면 많을수록 좋음"], ["동문서답", "묻는 말과 전혀 다른 대답"], ["청출어람", "제자가 스승보다 나음"], ["작심삼일", "결심이 사흘을 가지 못함"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 사자성어는?|{b}", "hint": "네 글자 각각의 뜻을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}, {"label": "관용 표현", "pairs": [["발이 넓다", "아는 사람이 많다"], ["손이 크다", "씀씀이가 크고 넉넉하다"], ["귀가 얇다", "남의 말을 쉽게 믿는다"], ["입이 무겁다", "비밀을 잘 지킨다"], ["눈이 높다", "고르는 기준이 까다롭다"], ["어깨가 무겁다", "책임이 크다"], ["마음이 놓이다", "걱정이 사라져 안심이 되다"], ["콧대가 높다", "잘난 체하며 거만하다"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 말은?|{b}", "hint": "몸의 부분으로 마음을 나타낸 표현이에요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}], "items": [{"label": "맞춤법", "text": "밥을 ___ 먹었어요.", "sub": "", "correct": "금세", "wrong": ["금새", "금세에", "금새에"], "hint": "'금시에'가 줄어든 말이에요.", "explain": "'금시에'가 줄어든 말은 '금세'예요.", "say": ""}, {"label": "맞춤법", "text": "___ 만나서 정말 반가워요.", "sub": "", "correct": "오랜만에", "wrong": ["오랫만에", "오랜만해", "오랫만해"], "hint": "'오래간만'이 줄어든 말은 '오랜만'이에요.", "explain": "'오래간만'이 줄어든 말은 '오랜만'이에요.", "say": ""}, {"label": "맞춤법", "text": "___ 다시 전화할게요.", "sub": "", "correct": "이따가", "wrong": ["있다가", "이따까", "잇다가"], "hint": "조금 뒤라는 뜻의 말이에요.", "explain": "조금 뒤라는 뜻은 '이따가'예요.", "say": ""}, {"label": "맞춤법", "text": "가방이 집에 ___ .", "sub": "", "correct": "있다", "wrong": ["이따", "잇다", "있다아"], "hint": "있는 것을 나타내는 말이에요.", "explain": "'있다'는 있는 것을 나타내는 말이에요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "나는 할 수 있어요.", "wrong": ["나는 할수 있어요.", "나는할 수 있어요.", "나는 할 수있어요."], "hint": "'수'는 띄어 쓰는 말이에요.", "explain": "'수'는 띄어 쓰는 말이에요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "아는 것이 힘이다.", "wrong": ["아는것이 힘이다.", "아는 것이힘이다.", "아는것이힘이다."], "hint": "'것'은 앞말과 띄어 써요.", "explain": "'것'은 앞말과 띄어 써요.", "say": ""}, {"label": "맞춤법", "text": "문제를 ___ 풀었어요.", "sub": "", "correct": "꼼꼼히", "wrong": ["꼼꼼이", "꼼꼬미", "꼼꼼히이"], "hint": "'-히'가 붙는 말이에요.", "explain": "꼼꼼히는 '-히'가 붙는 말이에요.", "say": ""}, {"label": "맞춤법", "text": "옷을 ___ 입었어요.", "sub": "", "correct": "단단히", "wrong": ["단단이", "단다니", "단단히이"], "hint": "'-히'가 붙는 말이에요.", "explain": "단단히는 '-히'가 붙는 말이에요.", "say": ""}, {"label": "맞춤법", "text": "손을 ___ 씻었어요.", "sub": "", "correct": "깨끗이", "wrong": ["깨끗히", "깨끄시", "깨끗히이"], "hint": "받침 'ㅅ' 뒤에는 '-이'를 붙여요.", "explain": "받침 'ㅅ' 뒤에는 '-이'를 붙여요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "우리 반 친구들과 놀았어요.", "wrong": ["우리반 친구들과 놀았어요.", "우리 반친구들과 놀았어요.", "우리 반 친구들과놀았어요."], "hint": "'우리'와 '반'은 띄어 써요.", "explain": "'우리'와 '반'은 띄어 써요.", "say": ""}], "time": 30}, {"id": "4-1", "badge": "4-1", "group": "4학년", "groupNote": "관용 표현과 사이시옷", "color": "#3a86ff", "topics": "속담 · 관용 표현 · 사이시옷", "example": "'나뭇잎'의 올바른 표기는?", "guide": "속담과 관용 표현으로 말의 맛을 배우고, '나뭇잎'과 '바닷가'처럼 사이에 시옷이 들어가는 맞춤법을 익히는 단계예요.", "banks": [{"label": "속담", "pairs": [["가는 토끼 잡으려다 잡은 토끼 놓친다", "욕심을 부리다 가진 것까지 잃는다"], ["개구리 올챙이 적 생각 못 한다", "어려웠던 때를 잊고 잘난 체한다"], ["꿩 먹고 알 먹는다", "한 가지 일로 두 가지 이익을 얻는다"], ["누워서 침 뱉기", "남을 해치려다 자기가 해를 입는다"], ["닭 쫓던 개 지붕 쳐다본다", "애쓰던 일이 실패해 멍하니 바라본다"], ["똥 묻은 개가 겨 묻은 개 나무란다", "자기 잘못은 모르고 남을 탓한다"], ["미운 놈 떡 하나 더 준다", "미운 사람일수록 더 잘해 준다"], ["바늘 도둑이 소 도둑 된다", "작은 잘못이 큰 잘못으로 커진다"], ["빈 수레가 요란하다", "아는 것이 없는 사람이 더 떠든다"], ["쇠뿔도 단김에 빼라", "결심했을 때 바로 해치워라"]], "fwd": "다음 속담의 뜻은?|{a}", "rev": "다음 뜻에 맞는 속담은?|{b}", "hint": "속담이 쓰이는 상황을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}, {"label": "관용 표현", "pairs": [["발 벗고 나서다", "적극적으로 나서서 돕다"], ["손을 놓다", "하던 일을 그만두다"], ["눈에 밟히다", "자꾸 생각나 잊히지 않다"], ["입을 모으다", "여러 사람이 같은 말을 하다"], ["귀를 기울이다", "주의 깊게 듣다"], ["어깨를 나란히 하다", "실력이 비슷해지다"], ["머리를 맞대다", "함께 모여 의논하다"], ["가슴을 쓸어내리다", "걱정이 사라져 안심하다"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 말은?|{b}", "hint": "몸의 부분으로 마음을 나타낸 표현이에요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}], "items": [{"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "나뭇잎", "wrong": ["나무잎", "나뭇닙", "나무닢"], "hint": "두 낱말 사이에 시옷이 들어가는 말이에요.", "explain": "두 낱말 사이에 시옷이 들어가 '나뭇잎'이라고 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "바닷가", "wrong": ["바다까", "바닷까", "바다 가"], "hint": "두 낱말 사이에 시옷이 들어가는 말이에요.", "explain": "두 낱말 사이에 시옷이 들어가 '바닷가'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "햇빛", "wrong": ["해빛", "햇빚", "해빚"], "hint": "두 낱말 사이에 시옷이 들어가는 말이에요.", "explain": "두 낱말 사이에 시옷이 들어가 '햇빛'이라고 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "냇물", "wrong": ["내물", "냇무울", "내무울"], "hint": "두 낱말 사이에 시옷이 들어가는 말이에요.", "explain": "두 낱말 사이에 시옷이 들어가 '냇물'이라고 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "뒷문", "wrong": ["뒤문", "뒷무운", "뒤무운"], "hint": "두 낱말 사이에 시옷이 들어가는 말이에요.", "explain": "두 낱말 사이에 시옷이 들어가 '뒷문'이라고 써요.", "say": ""}, {"label": "맞춤법", "text": "___ 이 얼마예요?", "sub": "", "correct": "값", "wrong": ["갑", "값어", "갑스"], "hint": "받침 'ㅄ'이 들어가는 낱말이에요.", "explain": "받침 'ㅄ'이 들어가는 낱말이에요.", "say": ""}, {"label": "맞춤법", "text": "밖에 비가 ___ .", "sub": "", "correct": "온다", "wrong": ["온따", "온다아", "오ㄴ다"], "hint": "받침 'ㄴ'이 들어가는 말이에요.", "explain": "'온다'라고 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "할 수 있는 만큼 해 보자.", "wrong": ["할수 있는 만큼 해 보자.", "할 수있는 만큼 해 보자.", "할 수 있는만큼 해 보자."], "hint": "'수'와 '만큼'은 앞말과 띄어 써요.", "explain": "'수'와 '만큼'은 앞말과 띄어 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "먹는 대로 살이 찐다.", "wrong": ["먹는대로 살이 찐다.", "먹는 대로살이 찐다.", "먹는대로살이 찐다."], "hint": "'대로'는 앞말과 띄어 써요.", "explain": "'대로'는 앞말과 띄어 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "어떻게", "wrong": ["어떡해", "어떻해", "어떠케"], "hint": "방법을 묻는 말이에요.", "explain": "방법을 물을 때는 '어떻게'예요.", "say": ""}], "time": 30}, {"id": "4-2", "badge": "4-2", "group": "4학년", "groupNote": "관용 표현과 사이시옷", "color": "#4361ee", "topics": "사자성어 · 한자어의 뜻 · 로서/로써", "example": "'자업자득'의 뜻은?", "guide": "사자성어를 본격적으로 익히고, '학생으로서'와 '연필로써'처럼 비슷해 보이는 말을 구별하는 단계예요.", "banks": [{"label": "사자성어", "pairs": [["자업자득", "자기가 한 일의 결과를 자기가 받음"], ["고진감래", "고생 끝에 즐거움이 옴"], ["대기만성", "크게 될 사람은 늦게 이루어짐"], ["막상막하", "실력이 서로 비슷함"], ["무용지물", "아무 쓸모가 없는 것"], ["설상가상", "어려운 일에 또 어려운 일이 겹침"], ["오매불망", "자나 깨나 잊지 못함"], ["우왕좌왕", "이리저리 갈팡질팡함"], ["이구동성", "여러 사람이 한목소리로 말함"], ["전화위복", "나쁜 일이 좋은 일로 바뀜"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 사자성어는?|{b}", "hint": "네 글자 각각의 뜻을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}, {"label": "한자어의 뜻", "pairs": [["학생", "학교에서 배우는 사람"], ["교사", "학교에서 가르치는 사람"], ["도서관", "책을 모아 두고 읽는 곳"], ["병원", "아픈 사람을 치료하는 곳"], ["시장", "물건을 사고파는 곳"], ["공원", "사람들이 쉬고 노는 넓은 곳"], ["동물원", "동물을 모아 두고 보여 주는 곳"], ["박물관", "오래된 물건을 모아 보여 주는 곳"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 말은?|{b}", "hint": "말의 뜻을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}], "items": [{"label": "맞춤법", "text": "학생___ 규칙을 지켜야 해요.", "sub": "", "correct": "으로서", "wrong": ["으로써", "으로 써", "으로써는"], "hint": "자격이나 신분을 나타내는 말이에요.", "explain": "자격이나 신분을 나타낼 때는 '으로서'를 써요.", "say": ""}, {"label": "맞춤법", "text": "연필___ 그림을 그렸어요.", "sub": "", "correct": "로써", "wrong": ["로서", "로 서", "로서의"], "hint": "도구나 수단을 나타내는 말이에요.", "explain": "도구나 수단을 나타낼 때는 '로써'를 써요.", "say": ""}, {"label": "맞춤법", "text": "대표___ 대회에 나갔어요.", "sub": "", "correct": "로서", "wrong": ["로써", "로 써", "로써는"], "hint": "자격이나 신분을 나타내는 말이에요.", "explain": "자격이나 신분을 나타낼 때는 '로서'를 써요.", "say": ""}, {"label": "맞춤법", "text": "대화___ 문제를 풀었어요.", "sub": "", "correct": "로써", "wrong": ["로서", "로 서", "로서의"], "hint": "도구나 수단을 나타내는 말이에요.", "explain": "도구나 수단을 나타낼 때는 '로써'를 써요.", "say": ""}, {"label": "맞춤법", "text": "비가 오___ 눈이 오___ 가겠어요.", "sub": "", "correct": "든, 든", "wrong": ["던, 던", "든, 던", "던, 든"], "hint": "둘 중 어느 것이든 상관없을 때는 '-든'을 써요.", "explain": "둘 중 어느 것이든 상관없을 때는 '-든'을 써요.", "say": ""}, {"label": "맞춤법", "text": "어제 먹___ 빵이 맛있었어요.", "sub": "", "correct": "던", "wrong": ["든", "던ㄴ", "든ㄴ"], "hint": "지난 일을 떠올릴 때는 '-던'을 써요.", "explain": "지난 일을 떠올릴 때는 '-던'을 써요.", "say": ""}, {"label": "문장 부호", "text": "준비물: 연필, 지우개, 자", "sub": "쌍점(:)은 언제 쓸까요?", "correct": "뒤에 설명이 이어질 때", "wrong": ["물을 때", "놀랄 때", "문장이 끝날 때"], "hint": "쌍점은 뒤에 자세한 설명이 이어질 때 써요.", "explain": "쌍점은 뒤에 자세한 설명이 이어질 때 써요.", "say": ""}, {"label": "문장 부호", "text": "과일(사과·배·포도)을 샀다.", "sub": "가운뎃점(·)은 언제 쓸까요?", "correct": "낱말을 나란히 이을 때", "wrong": ["묻는 문장에", "놀란 마음에", "문장 끝에"], "hint": "낱말과 낱말 사이에 찍는 점이에요.", "explain": "가운뎃점은 낱말을 나란히 이을 때 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "그는 학생으로서 성실하다.", "wrong": ["그는 학생 으로서 성실하다.", "그는학생으로서 성실하다.", "그는 학생으로서성실하다."], "hint": "'으로서'는 앞말에 붙여 써요.", "explain": "'으로서'는 앞말에 붙여 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "설레다", "wrong": ["설레이다", "설레다아", "설레이다아"], "hint": "'설레이다'라고 쓰지 않아요.", "explain": "'설레다'가 바른말이에요.", "say": ""}], "time": 30}, {"id": "5-1", "badge": "5-1", "group": "5학년", "groupNote": "사자성어와 맞춤법 심화", "color": "#7b5ea7", "topics": "사자성어 · 비슷한말의 느낌 · 맞춤법 심화", "example": "'일취월장'의 뜻은?", "guide": "사자성어의 뜻을 정확히 익히고, 뜻이 비슷해도 느낌이 다른 말을 구별해요. '-이/-히'와 사이시옷 같은 맞춤법도 한 번 더 다져요.", "banks": [{"label": "사자성어", "pairs": [["일취월장", "날마다 달마다 발전함"], ["칠전팔기", "여러 번 실패해도 포기하지 않음"], ["형설지공", "어려운 환경에서도 열심히 공부함"], ["각골난망", "은혜를 뼈에 새겨 잊지 않음"], ["결초보은", "죽어서도 은혜를 갚음"], ["동고동락", "괴로움과 즐거움을 함께함"], ["백발백중", "쏘는 대로 다 맞힘"], ["사면초가", "사방이 적으로 둘러싸인 어려움"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 사자성어는?|{b}", "hint": "네 글자 각각의 뜻을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}, {"label": "비슷한말", "pairs": [["기쁘다", "즐겁다"], ["슬프다", "서럽다"], ["화나다", "성나다"], ["무섭다", "두렵다"], ["부끄럽다", "수줍다"], ["그립다", "보고 싶다"], ["놀랍다", "신기하다"], ["아쉽다", "서운하다"]], "fwd": "'{a}'와(과) 뜻이 비슷한 말은?", "rev": "'{b}'와(과) 뜻이 비슷한 말은?", "hint": "뜻이 거의 같은 말을 골라보세요.", "explain": "'{a}'와(과) '{b}'은(는) 뜻이 비슷한 말이에요."}], "items": [{"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "깨끗이", "wrong": ["깨끗히", "깨끄시", "깨끗히이"], "hint": "받침 'ㅅ' 뒤에는 '-이'를 붙여요.", "explain": "받침 'ㅅ' 뒤에는 '-이'를 붙여요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "꼼꼼히", "wrong": ["꼼꼼이", "꼼꼬미", "꼼꼼히이"], "hint": "'-히'가 붙는 말이에요.", "explain": "꼼꼼히는 '-히'가 붙는 말이에요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "솔직히", "wrong": ["솔직이", "솔지키", "솔직히이"], "hint": "'-히'가 붙는 말이에요.", "explain": "솔직히는 '-히'가 붙는 말이에요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "가득히", "wrong": ["가득이", "가드키", "가득히이"], "hint": "'-히'가 붙는 말이에요.", "explain": "가득히는 '-히'가 붙는 말이에요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "나뭇가지", "wrong": ["나무가지", "나뭇까치", "나무까치"], "hint": "두 낱말 사이에 시옷이 들어가는 말이에요.", "explain": "두 낱말 사이에 시옷이 들어가 '나뭇가지'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "콧노래", "wrong": ["코노래", "콧노레", "코노레"], "hint": "두 낱말 사이에 시옷이 들어가는 말이에요.", "explain": "두 낱말 사이에 시옷이 들어가 '콧노래'라고 써요.", "say": ""}, {"label": "맞춤법", "text": "밥을 먹___ 떡을 먹___ 마음대로 해라.", "sub": "", "correct": "든, 든", "wrong": ["던, 던", "든, 던", "던, 든"], "hint": "어느 것이든 상관없을 때는 '-든'을 써요.", "explain": "어느 것이든 상관없을 때는 '-든'을 써요.", "say": ""}, {"label": "맞춤법", "text": "자주 가___ 가게가 문을 닫았다.", "sub": "", "correct": "던", "wrong": ["든", "던ㄴ", "든ㄴ"], "hint": "지난 일을 떠올릴 때는 '-던'을 써요.", "explain": "지난 일을 떠올릴 때는 '-던'을 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "아는 만큼 보인다.", "wrong": ["아는만큼 보인다.", "아는 만큼보인다.", "아는만큼보인다."], "hint": "'만큼'은 앞말과 띄어 써요.", "explain": "'만큼'은 앞말과 띄어 써요.", "say": ""}, {"label": "맞춤법", "text": "___ 오늘따라 마음이 무겁다.", "sub": "", "correct": "왠지", "wrong": ["웬지", "왠찌", "웬찌"], "hint": "'왜인지'가 줄어든 말이에요.", "explain": "'왜인지'가 줄어든 말은 '왠지'예요.", "say": ""}], "time": 30}, {"id": "5-2", "badge": "5-2", "group": "5학년", "groupNote": "사자성어와 맞춤법 심화", "color": "#9b4dca", "topics": "관용 표현 · 속담 · 헷갈리는 말 총정리", "example": "'눈코 뜰 새 없다'의 뜻은?", "guide": "관용 표현과 속담을 상황에 맞게 쓰는 연습을 해요. '웬일'과 '왠지', '어떡해'와 '어떻게'처럼 자주 헷갈리는 말을 한꺼번에 정리해요.", "banks": [{"label": "관용 표현", "pairs": [["눈코 뜰 새 없다", "매우 바쁘다"], ["발이 묶이다", "어디에도 갈 수 없게 되다"], ["손이 모자라다", "일할 사람이 부족하다"], ["입에 침이 마르다", "몹시 칭찬하다"], ["귀에 못이 박히다", "같은 말을 여러 번 듣다"], ["어깨에 힘이 들어가다", "잘난 체하며 거만해지다"], ["머리가 크다", "생각이 자라 어른스러워지다"], ["가슴이 찡하다", "감동으로 마음이 뭉클하다"], ["눈이 빠지도록 기다리다", "몹시 애타게 기다리다"], ["발등에 불이 떨어지다", "일이 매우 급해지다"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 말은?|{b}", "hint": "몸의 부분으로 상황을 나타낸 표현이에요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}, {"label": "속담", "pairs": [["공든 탑이 무너지랴", "정성을 들인 일은 쉽게 망가지지 않는다"], ["달면 삼키고 쓰면 뱉는다", "자기에게 이로우면 취하고 해로우면 버린다"], ["되로 주고 말로 받는다", "조금 주고 훨씬 많이 돌려받는다"], ["물에 빠진 사람 건져 놓으니 보따리 내놓으라 한다", "은혜를 입고도 고마워하지 않고 더 요구한다"], ["바람 앞의 등불", "매우 위태로운 처지"], ["산 넘어 산", "어려움이 계속 이어진다"], ["아니 땐 굴뚝에 연기 나랴", "원인이 없으면 결과가 없다"], ["호미로 막을 것을 가래로 막는다", "작을 때 해결하지 않아 일이 커진다"]], "fwd": "다음 속담의 뜻은?|{a}", "rev": "다음 뜻에 맞는 속담은?|{b}", "hint": "속담이 쓰이는 상황을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}], "items": [{"label": "맞춤법", "text": "이게 ___ 일이야?", "sub": "", "correct": "웬", "wrong": ["왠", "웬지", "왠일"], "hint": "'어떠한'이라는 뜻일 때는 '웬'이에요.", "explain": "'어떠한'이라는 뜻일 때는 '웬'이에요.", "say": ""}, {"label": "맞춤법", "text": "___ 자꾸 눈물이 난다.", "sub": "", "correct": "왠지", "wrong": ["웬지", "왠찌", "웬찌"], "hint": "'왜인지'가 줄어든 말이에요.", "explain": "'왜인지'가 줄어든 말은 '왠지'예요.", "say": ""}, {"label": "맞춤법", "text": "버스를 놓쳤어. ___!", "sub": "", "correct": "어떡해", "wrong": ["어떻해", "어떡게", "어뜩해"], "hint": "'어떻게 해'가 줄어든 말이에요.", "explain": "'어떻게 해'가 줄어든 말은 '어떡해'예요.", "say": ""}, {"label": "맞춤법", "text": "이 문제를 ___ 풀어야 할까?", "sub": "", "correct": "어떻게", "wrong": ["어떡해", "어떻해", "어떠케"], "hint": "방법을 묻는 말이에요.", "explain": "방법을 물을 때는 '어떻게'예요.", "say": ""}, {"label": "맞춤법", "text": "___ 뒤에 시험이 있어요.", "sub": "", "correct": "며칠", "wrong": ["몇일", "며일", "몇칠"], "hint": "날짜를 묻는 말이에요. 소리 나는 대로 쓰지 않아요.", "explain": "날짜를 물을 때는 '며칠'이에요.", "say": ""}, {"label": "맞춤법", "text": "___ 만나서 반갑습니다.", "sub": "", "correct": "오랜만에", "wrong": ["오랫만에", "오랜만해", "오랫만해"], "hint": "'오래간만'이 줄어든 말은 '오랜만'이에요.", "explain": "'오래간만'이 줄어든 말은 '오랜만'이에요.", "say": ""}, {"label": "맞춤법", "text": "일이 ___ 끝났어요.", "sub": "", "correct": "금세", "wrong": ["금새", "금세에", "금새에"], "hint": "'금시에'가 줄어든 말이에요.", "explain": "'금시에'가 줄어든 말은 '금세'예요.", "say": ""}, {"label": "맞춤법", "text": "___ 다시 올게요.", "sub": "", "correct": "이따가", "wrong": ["있다가", "이따까", "잇다가"], "hint": "조금 뒤라는 뜻의 말이에요.", "explain": "조금 뒤라는 뜻은 '이따가'예요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "너밖에 모르는 일이다.", "wrong": ["너 밖에 모르는 일이다.", "너밖에모르는 일이다.", "너 밖에모르는 일이다."], "hint": "'-밖에'는 앞말에 붙여 써요.", "explain": "'-밖에'는 앞말에 붙여 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "할 수 있는 한 최선을 다하자.", "wrong": ["할수 있는 한 최선을 다하자.", "할 수있는 한 최선을 다하자.", "할 수 있는한 최선을 다하자."], "hint": "'수'와 '한'은 앞말과 띄어 써요.", "explain": "'수'와 '한'은 앞말과 띄어 써요.", "say": ""}], "time": 30}, {"id": "6-1", "badge": "6-1", "group": "6학년", "groupNote": "총정리와 중학교 준비", "color": "#e5488c", "topics": "사자성어 · 추상적인 낱말 · 율/률", "example": "'백분율'의 올바른 표기는?", "guide": "사자성어와 추상적인 낱말의 뜻을 정확히 익히고, '비율'과 '백분율'처럼 받침에 따라 달라지는 맞춤법을 배우는 단계예요.", "banks": [{"label": "사자성어", "pairs": [["온고지신", "옛것을 익혀 새것을 앎"], ["역지사지", "처지를 바꾸어 생각함"], ["과유불급", "지나친 것은 모자란 것과 같음"], ["마이동풍", "남의 말을 귀담아듣지 않음"], ["새옹지마", "인생의 좋고 나쁨은 알 수 없음"], ["오리무중", "방향을 알 수 없이 헤맴"], ["유유상종", "비슷한 사람끼리 어울림"], ["일거양득", "한 가지 일로 두 가지 이익을 얻음"], ["전전긍긍", "몹시 두려워하며 조심함"], ["호시탐탐", "기회를 노리며 가만히 살펴봄"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 사자성어는?|{b}", "hint": "네 글자 각각의 뜻을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}, {"label": "낱말의 뜻", "pairs": [["책임", "맡아서 해야 하는 일"], ["권리", "당연히 누릴 수 있는 것"], ["의무", "반드시 해야 하는 일"], ["자유", "남에게 얽매이지 않는 것"], ["평등", "차별 없이 같은 것"], ["정의", "바르고 옳은 것"], ["협력", "힘을 합쳐 함께 일하는 것"], ["경쟁", "서로 이기려고 다투는 것"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 말은?|{b}", "hint": "말의 뜻을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}], "items": [{"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "백분율", "wrong": ["백분률", "백분율ㄹ", "백분률ㄹ"], "hint": "받침이 없거나 'ㄴ' 받침 뒤에는 '-율'을 써요.", "explain": "받침이 없거나 'ㄴ' 받침 뒤에는 '-율'을 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "비율", "wrong": ["비률", "비율ㄹ", "비률ㄹ"], "hint": "받침이 없는 말 뒤에는 '-율'을 써요.", "explain": "받침이 없는 말 뒤에는 '-율'을 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "출석률", "wrong": ["출석율", "출석률ㄹ", "출석율ㄹ"], "hint": "'ㄱ' 받침 뒤에는 '-률'을 써요.", "explain": "'ㄱ' 받침 뒤에는 '-률'을 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "합격률", "wrong": ["합격율", "합격률ㄹ", "합격율ㄹ"], "hint": "'ㄱ' 받침 뒤에는 '-률'을 써요.", "explain": "'ㄱ' 받침 뒤에는 '-률'을 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "확률", "wrong": ["확율", "확률ㄹ", "확율ㄹ"], "hint": "'ㄱ' 받침 뒤에는 '-률'을 써요.", "explain": "'ㄱ' 받침 뒤에는 '-률'을 써요.", "say": ""}, {"label": "맞춤법", "text": "학생___ 규칙을 지켜야 한다.", "sub": "", "correct": "으로서", "wrong": ["으로써", "으로 써", "으로써는"], "hint": "자격이나 신분을 나타내는 말이에요.", "explain": "자격이나 신분을 나타낼 때는 '으로서'를 써요.", "say": ""}, {"label": "맞춤법", "text": "힘___ 해결할 수 없는 일이다.", "sub": "", "correct": "으로써", "wrong": ["으로서", "으로 써", "으로서의"], "hint": "도구나 수단을 나타내는 말이에요.", "explain": "도구나 수단을 나타낼 때는 '으로써'를 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "아는 대로 설명해 보세요.", "wrong": ["아는대로 설명해 보세요.", "아는 대로설명해 보세요.", "아는대로설명해 보세요."], "hint": "'대로'는 앞말과 띄어 써요.", "explain": "'대로'는 앞말과 띄어 써요.", "say": ""}, {"label": "문장 부호", "text": "준비물은 다음과 같다: 연필, 지우개, 자.", "sub": "쌍점(:) 뒤에는 무엇이 오나요?", "correct": "자세한 설명", "wrong": ["묻는 말", "놀란 마음", "문장의 끝"], "hint": "뒤에 설명이 이어질 때 쓰는 부호예요.", "explain": "쌍점 뒤에는 자세한 설명이 이어져요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "설레다", "wrong": ["설레이다", "설레다아", "설레이다아"], "hint": "'설레이다'라고 쓰지 않아요.", "explain": "'설레다'가 바른말이에요.", "say": ""}], "time": 30}, {"id": "6-2", "badge": "6-2", "group": "6학년", "groupNote": "총정리와 중학교 준비", "color": "#c2337b", "topics": "국어 총정리 · 사자성어 · 속담 · 맞춤법", "example": "'금상첨화'의 뜻은?", "guide": "초등학교 국어를 마무리하는 단계예요. 사자성어와 속담, 맞춤법과 띄어쓰기를 한꺼번에 점검하며 중학교 국어를 준비해요.", "banks": [{"label": "사자성어", "pairs": [["금상첨화", "좋은 일에 또 좋은 일이 더해짐"], ["다사다난", "일도 많고 어려움도 많음"], ["동병상련", "같은 처지의 사람끼리 서로 가엾게 여김"], ["명실상부", "이름과 실제가 서로 맞음"], ["불철주야", "밤낮을 가리지 않음"], ["선견지명", "앞일을 미리 내다보는 지혜"], ["안하무인", "남을 업신여기며 거만함"], ["임기응변", "그때그때 상황에 맞게 대처함"]], "fwd": "'{a}'의 뜻은?", "rev": "다음 뜻에 맞는 사자성어는?|{b}", "hint": "네 글자 각각의 뜻을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}, {"label": "속담", "pairs": [["가랑비에 옷 젖는 줄 모른다", "작은 일도 계속되면 큰 영향을 준다"], ["고래 싸움에 새우 등 터진다", "강한 자들의 다툼에 약한 자가 피해를 입는다"], ["꿩 대신 닭", "알맞은 것이 없을 때 비슷한 것으로 대신한다"], ["남의 떡이 더 커 보인다", "남의 것이 더 좋아 보인다"], ["도토리 키 재기", "서로 비슷해 견줄 것이 없다"], ["모르는 게 약", "모르는 편이 오히려 마음 편하다"], ["새벽달 보려고 초저녁부터 기다린다", "너무 일찍부터 서두른다"], ["윗물이 맑아야 아랫물이 맑다", "윗사람이 바르게 행동해야 아랫사람도 바르다"]], "fwd": "다음 속담의 뜻은?|{a}", "rev": "다음 뜻에 맞는 속담은?|{b}", "hint": "속담이 쓰이는 상황을 떠올려 보세요.", "explain": "'{a}'은(는) '{b}'라는 뜻이에요."}], "items": [{"label": "맞춤법", "text": "___ 마음이 설렌다.", "sub": "", "correct": "왠지", "wrong": ["웬지", "왠찌", "웬찌"], "hint": "'왜인지'가 줄어든 말이에요.", "explain": "'왜인지'가 줄어든 말은 '왠지'예요.", "say": ""}, {"label": "맞춤법", "text": "이게 ___ 일이야?", "sub": "", "correct": "웬", "wrong": ["왠", "웬지", "왠일"], "hint": "'어떠한'이라는 뜻일 때는 '웬'이에요.", "explain": "'어떠한'이라는 뜻일 때는 '웬'이에요.", "say": ""}, {"label": "맞춤법", "text": "그렇게 하면 안 ___ .", "sub": "", "correct": "돼요", "wrong": ["되요", "돼여", "되여"], "hint": "'되어'가 줄어든 말은 '돼'예요.", "explain": "'되어'가 줄어든 말은 '돼'예요.", "say": ""}, {"label": "맞춤법", "text": "의사가 ___ 싶다.", "sub": "", "correct": "되고", "wrong": ["돼고", "되구", "돼구"], "hint": "뒤에 다른 말이 이어지면 '되'를 써요.", "explain": "뒤에 다른 말이 이어지면 '되'를 써요.", "say": ""}, {"label": "맞춤법", "text": "오늘은 학교에 ___ 간다.", "sub": "", "correct": "안", "wrong": ["않", "안ㄴ", "않ㄴ"], "hint": "'아니'가 줄어든 말은 '안'이에요.", "explain": "'아니'가 줄어든 말은 '안'이에요.", "say": ""}, {"label": "맞춤법", "text": "그는 포기하지 ___ .", "sub": "", "correct": "않았다", "wrong": ["안았다", "않아따", "안아따"], "hint": "'아니하다'가 줄어든 말은 '않다'예요.", "explain": "'아니하다'가 줄어든 말은 '않다'예요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "백분율", "wrong": ["백분률", "백분율ㄹ", "백분률ㄹ"], "hint": "받침이 없거나 'ㄴ' 받침 뒤에는 '-율'을 써요.", "explain": "받침이 없거나 'ㄴ' 받침 뒤에는 '-율'을 써요.", "say": ""}, {"label": "맞춤법", "text": "올바른 표기는?", "sub": "", "correct": "출석률", "wrong": ["출석율", "출석률ㄹ", "출석율ㄹ"], "hint": "'ㄱ' 받침 뒤에는 '-률'을 써요.", "explain": "'ㄱ' 받침 뒤에는 '-률'을 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "할 수 있는 만큼 최선을 다했다.", "wrong": ["할수 있는 만큼 최선을 다했다.", "할 수있는 만큼 최선을 다했다.", "할 수 있는만큼 최선을 다했다."], "hint": "'수'와 '만큼'은 앞말과 띄어 써요.", "explain": "'수'와 '만큼'은 앞말과 띄어 써요.", "say": ""}, {"label": "띄어쓰기", "text": "바르게 띄어 쓴 문장은?", "sub": "", "correct": "너밖에 할 수 없는 일이다.", "wrong": ["너 밖에 할 수 없는 일이다.", "너밖에할 수 없는 일이다.", "너 밖에할 수 없는 일이다."], "hint": "'-밖에'는 붙여 쓰고 '수'는 띄어 써요.", "explain": "'-밖에'는 붙여 쓰고 '수'는 띄어 써요.", "say": ""}], "time": 30}];
+
+
+"use strict";
+/* ================= helpers ================= */
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function fmt(n){ return n.toLocaleString("ko-KR"); }
+function fill(tpl,pair){
+  return tpl.replace("{a}",pair[0]).replace("{b}",pair[1]).replace("{c}",pair[2]||"");
+}
+
+/* question shape: {label,text,sub,correct,wrong[3],hint,explain,say} */
+function bankQuestions(bank){
+  var out=[], pairs=bank.pairs;
+  pairs.forEach(function(pair,idx){
+    var others=shuffle(pairs.filter(function(_,j){ return j!==idx; })).slice(0,3);
+    var f=fill(bank.fwd,pair).split("|");
+    out.push({label:bank.label,text:f[0],sub:f[1]||"",correct:pair[1],
+      wrong:others.map(function(p){ return p[1]; }),
+      hint:bank.hint,explain:fill(bank.explain,pair),say:""});
+    if(bank.rev){
+      var r=fill(bank.rev,pair).split("|");
+      out.push({label:bank.label,text:r[0],sub:r[1]||"",correct:pair[0],
+        wrong:others.map(function(p){ return p[0]; }),
+        hint:bank.hint,explain:fill(bank.explain,pair),say:""});
+    }
+  });
+  return out;
+}
+function buildPool(level){
+  var pool=[];
+  (level.banks||[]).forEach(function(b){ pool=pool.concat(bankQuestions(b)); });
+  pool=pool.concat(level.items||[]);
+  return pool;
+}
+
+/* ================= state ================= */
+var state={
+  level:null, pool:[], score:0, streak:0, correct:0, total:0,
+  timeLimit:30, deadline:0, timerId:null, locked:false,
+  current:null, lastText:"", sound:true, bestStreak:0
+};
+var $=function(id){ return document.getElementById(id); };
+
+/* ================= level select ================= */
+function renderLevels(){
+  var host=$("levels"), guide=$("guideGrid"), html="", ghtml="", lastGroup=null;
+  LEVELS.forEach(function(l){
+    if(l.group!==lastGroup){
+      if(lastGroup!==null) html+='</div></div>';
+      html+='<div class="grade"><div class="grade-head"><h2>'+l.group+'</h2><span>'+(l.groupNote||"")+'</span></div><div class="sem-grid">';
+      lastGroup=l.group;
+    }
+    html+='<button type="button" class="sem-card" data-level="'+l.id+'" style="--c:'+l.color+'">'+
+      '<span class="sem-top"><span class="sem-badge">'+l.badge+'</span><span class="sem-go">시작하기 →</span></span>'+
+      '<span class="sem-topics">'+l.topics+'</span>'+
+      '<span class="sem-ex">예시 문제 <b>'+l.example+'</b></span></button>';
+    ghtml+='<div class="guide-card" style="--c:'+l.color+'"><h3><span class="tag">'+l.badge+'</span>'+l.topics+'</h3><p>'+l.guide+'</p></div>';
+  });
+  html+='</div></div>';
+  host.innerHTML=html;
+  guide.innerHTML=ghtml;
+  Array.prototype.forEach.call(host.querySelectorAll(".sem-card"),function(btn){
+    btn.addEventListener("click",function(){ startLevel(btn.getAttribute("data-level")); });
+  });
+}
+
+/* ================= sound ================= */
+var audioCtx=null;
+function beep(freq,dur,type){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.12,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function soundGood(){ beep(880,.14); setTimeout(function(){beep(1318,.2);},110); }
+function soundBad(){ beep(220,.25,"triangle"); }
+function soundWin(){ [784,988,1175,1568].forEach(function(f,i){ setTimeout(function(){beep(f,.28);},i*140); }); }
+function speak(text){
+  if(!text || !("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="ko-KR"; u.rate=0.9;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ================= game flow ================= */
+function startLevel(id){
+  state.level=LEVELS.filter(function(l){return l.id===id;})[0];
+  state.pool=buildPool(state.level);
+  state.score=0; state.streak=0; state.correct=0; state.total=0; state.bestStreak=0; state.lastText="";
+  setTimeLimit(state.level.time||30);
+  $("home").style.display="none";
+  $("game").classList.add("on");
+  $("levelTitle").innerHTML=state.level.badge+" 단계<small>"+state.level.topics+"</small>";
+  document.documentElement.style.setProperty("--c",state.level.color);
+  $("qLabel").style.background=state.level.color;
+  window.scrollTo(0,0);
+  updateStats();
+  nextProblem();
+}
+function goHome(){
+  stopTimer();
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  $("overlay").classList.remove("on");
+  $("game").classList.remove("on");
+  $("home").style.display="";
+  window.scrollTo(0,0);
+}
+function updateStats(){
+  $("scoreV").textContent=fmt(state.score);
+  $("streakV").textContent=state.streak;
+  $("correctV").textContent=state.correct;
+  var dots="";
+  for(var i=0;i<10;i++) dots+='<i class="'+(i<state.streak?"fill":"")+'">★</i>';
+  $("streakDots").innerHTML=dots;
+}
+function nextProblem(){
+  var p,tries=0;
+  do{ p=pick(state.pool); tries++; }while(p.text+"|"+p.sub===state.lastText && tries<8);
+  state.lastText=p.text+"|"+p.sub;
+  state.current=p;
+  state.locked=false;
+  $("qLabel").textContent=p.label;
+  var qt=$("qText");
+  qt.textContent=p.text;
+  qt.className="q-text"+(p.text.length>26?" long":"");
+  $("qSub").textContent=p.sub||"";
+  $("speakBtn").style.display=(CONFIG.speak && "speechSynthesis" in window)?"":"none";
+  $("fbMsg").textContent=""; $("fbMsg").className="msg";
+  $("fbDetail").innerHTML=""; $("fbAction").innerHTML="";
+  $("hintText").textContent=""; $("hintBtn").style.display="";
+  renderChoices(p);
+  startTimer();
+}
+function renderChoices(p){
+  var options=shuffle([p.correct].concat(p.wrong));
+  var long=options.some(function(o){ return o.length>18; });
+  var host=$("choices");
+  host.className="choices"+(long?" long":"");
+  host.innerHTML=options.map(function(o,i){
+    return '<button type="button" class="choice" data-value="'+o.replace(/"/g,"&quot;")+'">'+
+      '<span class="no">'+(i+1)+'</span><span>'+o+'</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(host.querySelectorAll(".choice"),function(btn){
+    btn.addEventListener("click",function(){ choose(btn); });
+  });
+}
+
+/* ================= timer ================= */
+function setTimeLimit(sec){
+  state.timeLimit=sec;
+  Array.prototype.forEach.call(document.querySelectorAll(".timer-seg button"),function(b){
+    b.classList.toggle("sel",parseInt(b.getAttribute("data-sec"),10)===sec);
+  });
+}
+function startTimer(){
+  stopTimer();
+  var bar=$("timerBar"), fill=$("timerFill"), sec=$("timerSec");
+  if(state.timeLimit===0){
+    bar.classList.add("off"); bar.classList.remove("low");
+    fill.style.width="100%"; sec.textContent="시간제한 없음"; sec.classList.remove("low");
+    return;
+  }
+  bar.classList.remove("off","low"); sec.classList.remove("low");
+  state.deadline=Date.now()+state.timeLimit*1000;
+  tick();
+  state.timerId=setInterval(tick,100);
+  function tick(){
+    var remain=Math.max(0,state.deadline-Date.now());
+    var s=Math.ceil(remain/1000);
+    fill.style.width=(remain/(state.timeLimit*1000)*100)+"%";
+    sec.textContent=s+"초";
+    if(s<=10){ bar.classList.add("low"); sec.classList.add("low"); }
+    if(remain<=0){ stopTimer(); onTimeout(); }
+  }
+}
+function stopTimer(){ if(state.timerId){ clearInterval(state.timerId); state.timerId=null; } }
+function remainSec(){
+  if(state.timeLimit===0) return 0;
+  return Math.max(0,Math.ceil((state.deadline-Date.now())/1000));
+}
+
+/* ================= answering ================= */
+function choose(btn){
+  if(state.locked||!state.current) return;
+  state.locked=true;
+  stopTimer();
+  state.total++;
+  var ok=btn.getAttribute("data-value")===state.current.correct;
+  markChoices(ok?btn:null);
+  if(ok) onCorrect(); else onWrong(false);
+}
+function markChoices(clickedBtn){
+  Array.prototype.forEach.call($("choices").querySelectorAll(".choice"),function(b){
+    b.disabled=true;
+    if(b.getAttribute("data-value")===state.current.correct) b.classList.add("right");
+    else if(b===clickedBtn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+}
+function onCorrect(){
+  state.correct++;
+  state.streak++;
+  state.bestStreak=Math.max(state.bestStreak,state.streak);
+  var bonus=state.timeLimit===0?0:remainSec();
+  var gained=100+bonus+(state.streak-1)*10;
+  var extra="";
+  if(state.streak%3===0 && state.streak<10){ gained+=50; extra=" 3연속 보너스 +50점!"; }
+  state.score+=gained;
+  updateStats();
+  soundGood();
+  var card=$("qCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+  var praise=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"]);
+  $("fbMsg").textContent=praise+" +"+gained+"점";
+  $("fbMsg").className="msg good";
+  $("fbDetail").innerHTML=state.streak>=10?"10문제 연속 성공!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra)+
+    (state.current.explain?"<br />"+state.current.explain:"");
+  $("hintBtn").style.display="none"; $("hintText").textContent="";
+  if(state.streak>=10){ setTimeout(celebrate,700); }
+  else setTimeout(nextProblem,1600);
+}
+function onWrong(timeout){
+  state.streak=0;
+  updateStats();
+  soundBad();
+  var card=$("qCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  $("fbMsg").textContent=timeout?"시간이 다 됐어요":"아쉬워요";
+  $("fbMsg").className="msg bad";
+  $("fbDetail").innerHTML="정답은 <b>"+state.current.correct+"</b>이에요. 연속 기록은 처음부터 다시 시작해요."+
+    ((state.current.explain||state.current.hint)?"<br />"+(state.current.explain||state.current.hint):"");
+  $("hintBtn").style.display="none"; $("hintText").textContent="";
+  $("fbAction").innerHTML='<button type="button" class="next-btn" id="nextBtn">다음 문제 →</button>';
+  $("nextBtn").addEventListener("click",nextProblem);
+  $("nextBtn").focus();
+}
+function onTimeout(){
+  if(state.locked) return;
+  state.locked=true; state.total++;
+  markChoices(null);
+  onWrong(true);
+}
+function celebrate(){
+  soundWin();
+  $("celebText").innerHTML=state.level.badge+" 단계에서 10문제를 연속으로 맞혔어요.<br />지금 점수는 <b>"+fmt(state.score)+"점</b>, 맞힌 문제는 모두 "+state.correct+"문제예요.";
+  $("overlay").classList.add("on");
+  var colors=["#ff6b5e","#ffc93c","#2ec4a6","#3a86ff","#e5488c"];
+  for(var i=0;i<60;i++){
+    var c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=(Math.random()*100)+"vw";
+    c.style.background=pick(colors);
+    c.style.animation="fall "+(2.2+Math.random()*1.8)+"s ease-in "+(Math.random()*0.7)+"s forwards";
+    document.body.appendChild(c);
+    (function(el){ setTimeout(function(){ el.remove(); },5200); })(c);
+  }
+}
+
+/* ================= events ================= */
+$("backBtn").addEventListener("click",goHome);
+$("changeBtn").addEventListener("click",goHome);
+$("againBtn").addEventListener("click",function(){
+  $("overlay").classList.remove("on");
+  state.streak=0; updateStats(); nextProblem();
+});
+$("hintBtn").addEventListener("click",function(){
+  $("hintText").textContent=state.current&&state.current.hint?state.current.hint:"선택지를 소리 내어 읽어보세요.";
+});
+$("speakBtn").addEventListener("click",function(){
+  if(state.current) speak(state.current.say||(state.current.text+" "+(state.current.sub||"")));
+});
+$("soundBtn").addEventListener("click",function(){
+  state.sound=!state.sound;
+  this.textContent=state.sound?"🔊":"🔇";
+  if(state.sound) beep(880,.12);
+});
+Array.prototype.forEach.call(document.querySelectorAll(".timer-seg button"),function(btn){
+  btn.addEventListener("click",function(){
+    setTimeLimit(parseInt(btn.getAttribute("data-sec"),10));
+    if(state.current&&!state.locked) startTimer();
+  });
+});
+document.addEventListener("keydown",function(e){
+  if(!$("game").classList.contains("on")) return;
+  if($("overlay").classList.contains("on")) return;
+  if(/^[1-4]$/.test(e.key)){
+    var btns=$("choices").querySelectorAll(".choice");
+    var btn=btns[parseInt(e.key,10)-1];
+    if(btn&&!btn.disabled) choose(btn);
+  }
+});
+
+renderLevels();
+
+</script>
+<footer style="text-align:center;padding:24px 16px 40px;font-size:14px;opacity:.75">깡다고 국어 · <a href="https://www.kkangdago.com/">kkangdago.com</a> · <a href="https://math.kkangdago.com/">수학 게임</a> · <a href="https://eng.kkangdago.com/">영어 게임</a> · <a href="/privacy.html">개인정보처리방침</a></footer>
+</body>
+</html>
