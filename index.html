@@ -568,7 +568,10 @@ thead tr:first-child th:first-child{background:var(--accent);color:#fff}
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://www.kkangdago.com/assets/og-v2.png" />
-<style>@media(max-width:400px){header .bar{gap:4px;padding-inline:9px}header .switch{gap:1px}header .switch a{white-space:nowrap;padding:7px 6px;font-size:15px}header .kk-logo .identity{font-size:21px}}</style></head>
+<style>@media(max-width:400px){header .bar{gap:4px;padding-inline:9px}header .switch{gap:1px}header .switch a{white-space:nowrap;padding:7px 6px;font-size:15px}header .kk-logo .identity{font-size:21px}}
+/* 유행어 결과 멘트 (텍스트 전용) */
+.meme-big{display:block;font-family:"Jua",sans-serif;font-size:clamp(46px,13vw,68px);line-height:1.15;color:var(--accent,#7c3aed);margin:2px 0 10px;word-break:keep-all}
+</style></head>
 <body class="kor">
 <header><div class="bar"><a class="brand kk-logo" href="https://www.kkangdago.com/" aria-label="깡다고 홈"><span class="identity" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 122" fill="currentColor" aria-hidden="true">
 <path d="M104 31C108 13 84 10 66 14C33 19 8 45 4 73C0 102 26 110 56 99C81 90 102 69 100 48C99 41 93 39 84 40L61 45C48 48 44 66 57 65L70 62C60 81 27 84 37 60C44 43 61 36 74 39C90 43 101 40 104 31Z"/>
@@ -932,7 +935,7 @@ function onCorrect(){
   var praise=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"]);
   $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+")";
   $("fbMsg").className="msg good";
-  $("fbDetail").innerHTML=state.streak>=10?"10문제 연속 성공!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra)+
+  $("fbDetail").innerHTML=state.streak>=10?"줴줴이야~ 10문제 연속 성공!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra)+
     (state.current.explain?"<br />"+state.current.explain:"");
   $("hintBtn").style.display="none"; $("hintText").textContent="";
   if(state.streak>=10){ setTimeout(celebrate,700); }
@@ -943,7 +946,7 @@ function onWrong(timeout){
   updateStats();
   soundBad();
   var card=$("qCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-  $("fbMsg").textContent=timeout?"시간이 다 됐어요":"아쉬워요";
+  $("fbMsg").textContent=(timeout?"시간이 다 됐어요":"아쉬워요")+" L을 가져가~~ 줴줴이야~";
   $("fbMsg").className="msg bad";
   $("fbDetail").innerHTML="정답은 <b>"+state.current.correct+"</b>이에요. 연속 기록은 처음부터 다시 시작해요."+
     ((state.current.explain||state.current.hint)?"<br />"+(state.current.explain||state.current.hint):"");
@@ -960,7 +963,7 @@ function onTimeout(){
 }
 function celebrate(){
   soundWin();
-  $("celebText").innerHTML=state.level.badge+" 단계에서 10문제를 연속으로 맞혔어요.<br />지금 점수는 <b>"+fmt(state.score)+"점</b>, 맞힌 문제는 모두 "+state.correct+"문제예요.";
+  $("celebText").innerHTML='<span class="meme-big">줴줴이야~</span>'+state.level.badge+" 단계에서 10문제를 연속으로 맞혔어요.<br />지금 점수는 <b>"+fmt(state.score)+"점</b>, 맞힌 문제는 모두 "+state.correct+"문제예요.";
   $("overlay").classList.add("on");
   var colors=["#ff6b5e","#ffc93c","#2ec4a6","#3a86ff","#e5488c"];
   for(var i=0;i<60;i++){
