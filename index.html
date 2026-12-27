@@ -1604,5 +1604,61 @@ function init(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
+<!-- kk-scroll-lock: 퀴즈 화면이 열려 있는 동안 배경 스크롤 잠금 -->
+<style>
+html.kk-scroll-lock{overflow:hidden!important;overscroll-behavior:none;scroll-behavior:auto!important}
+body.kk-scroll-lock{overflow:hidden!important;overscroll-behavior:none;position:fixed;left:0;right:0;width:100%}
+#game.on{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:manipulation}
+</style>
+<script>
+(function(){
+  var game=document.getElementById("game");
+  if(!game) return;
+  var locked=false;
+  function fit(){
+    if(!locked) return;
+    var vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+    var top=game.getBoundingClientRect().top;
+    game.style.maxHeight=Math.max(200,vh-top-12)+"px";
+  }
+  function lock(){
+    if(locked){ fit(); return; }
+    locked=true;
+    document.body.style.top=(-(window.scrollY||0))+"px";
+    document.documentElement.classList.add("kk-scroll-lock");
+    document.body.classList.add("kk-scroll-lock");
+    game.scrollTop=0;
+    fit();
+  }
+  function unlock(){
+    if(!locked) return;
+    locked=false;
+    var y=-parseInt(document.body.style.top||"0",10)||0;
+    document.documentElement.classList.remove("kk-scroll-lock");
+    document.body.classList.remove("kk-scroll-lock");
+    document.body.style.top="";
+    game.style.maxHeight="";
+    window.scrollTo(0,y);
+  }
+  function sync(){
+    if(game.classList.contains("on")) lock(); else unlock();
+  }
+  new MutationObserver(sync).observe(game,{attributes:true,attributeFilter:["class"]});
+  /* 새 문제가 나오면 게임 영역을 맨 위로 (이전 문제에서 내려둔 위치에 머물지 않게) */
+  var q=document.getElementById("qText")||document.getElementById("targetText");
+  if(q) new MutationObserver(function(){ if(locked) game.scrollTop=0; })
+    .observe(q,{childList:true,characterData:true,subtree:true});
+  window.addEventListener("resize",fit);
+  if(window.visualViewport) window.visualViewport.addEventListener("resize",fit);
+  /* 모바일 터치로 배경이 밀리지 않게: 게임 내부·모달·입력칸 밖의 touchmove 차단 */
+  document.addEventListener("touchmove",function(e){
+    if(!locked) return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest("#game,.overlay,.nick-modal,.coin-modal,input,textarea,select")) return;
+    e.preventDefault();
+  },{passive:false});
+  sync();
+})();
+</script>
 </body>
 </html>
