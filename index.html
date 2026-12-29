@@ -708,7 +708,7 @@ body{background-color:#fffaf1}
       <div class="detail" id="fbDetail"></div>
       <div id="fbAction"></div>
       <div id="hintArea">
-        <button class="hint-btn" id="hintBtn" type="button">힌트 보기</button>
+        <button class="hint-btn" id="hintBtn" type="button">힌트 보기 · 득점 1/2</button>
         <div class="hint-text" id="hintText"></div>
       </div>
     </div>
@@ -901,7 +901,7 @@ function nextProblem(){
   $("speakBtn").style.display=(CONFIG.speak && "speechSynthesis" in window)?"":"none";
   $("fbMsg").textContent=""; $("fbMsg").className="msg";
   $("fbDetail").innerHTML=""; $("fbAction").innerHTML="";
-  $("hintText").textContent=""; $("hintBtn").style.display="";
+  $("hintText").textContent=""; state.hintUsed=false; $("hintBtn").style.display="";
   renderChoices(p);
   startTimer();
 }
@@ -980,13 +980,13 @@ function onCorrect(){
   state.streak++;
   if(window.kkCoinEarn)window.kkCoinEarn(1+(state.streak%3===0?2:0)+(state.total>=10&&state.correct>=10?10:0));
   state.bestStreak=Math.max(state.bestStreak,state.streak);
-  var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/((state.effLimit||state.timeLimit)*1000)));var speedBonus=Math.round(900*ratio*ratio);var streakBonus=(state.streak-1)*10;var gained=100+speedBonus+streakBonus;/*kk-bigscore*/ var extra=state.streak%3===0?" 3연속 보너스 코인 +2개!":"";if(state.streak%3===0&&state.streak<10){gained+=50;extra+=" 3연속 보너스 +50점!";}
-  state.score+=gained;
+  var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/((state.effLimit||state.timeLimit)*1000)));var speedBonus=Math.round(900*ratio*ratio);var streakBonus=(state.streak-1)*10;var gained=100+speedBonus+streakBonus;/*kk-bigscore*/ var extra=state.streak%3===0?" 3연속 보너스 코인!":"";if(state.streak%3===0&&state.streak<10){gained+=50;extra+=" 3연속 보너스 +50점!";}
+  if(state.hintUsed){gained=Math.round(gained/2);extra+=" 힌트 사용으로 득점 1/2!";}/*kk-hint-half*/state.score+=gained;
   updateStats();
   soundGood();
   var card=$("qCard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
   var praise=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"]);
-  $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+") · 지금 "+state.score+"점";
+  $("fbMsg").textContent=praise+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+")"+(state.hintUsed?" · 힌트 득점 1/2":"")+" · 지금 "+state.score+"점";
   $("fbMsg").className="msg good";
   $("fbDetail").innerHTML=state.total>=10?"10문제 완료!":("연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra)+
     (state.current.explain?"<br />"+state.current.explain:"");
@@ -1037,7 +1037,7 @@ $("againBtn").addEventListener("click",function(){
   $("overlay").classList.remove("on");
   state.streak=0; state.score=0; state.correct=0; state.total=0; updateStats(); nextProblem();
 });
-$("hintBtn").addEventListener("click",function(){
+$("hintBtn").addEventListener("click",function(){state.hintUsed=true;
   $("hintText").textContent=state.current&&state.current.hint?state.current.hint:"선택지를 소리 내어 읽어보세요.";
 });
 $("speakBtn").addEventListener("click",function(){
@@ -1420,7 +1420,7 @@ var kkFromHistory=false;
     onCorrect=function(){
       var before=state.score;
       origCorrect();
-      if(kkChallenge()&&state.score>before){ if(window.kkCoinEarn)window.kkCoinEarn(1); var fb=document.getElementById("fbDetail"); if(fb) fb.innerHTML+=" 위 학년 도전 보너스 코인 +1개!"; }
+      if(kkChallenge()&&state.score>before){ if(window.kkCoinEarn)window.kkCoinEarn(1); var fb=document.getElementById("fbDetail"); if(fb) fb.innerHTML+=" 위 학년 도전 보너스 코인!"; }
     };
   }
   if(typeof onWrong==="function"){
@@ -1580,10 +1580,11 @@ function sync(){
       body:JSON.stringify(rows)}).catch(function(){});
   },800);
 }
+function coinSubjectMult(){return /^(coding|science|history|typing|clock)\./.test(location.hostname)?0.5:1;}/*kk-coin-subject-half*/
 function earn(n){
   n=Math.floor(n);if(n<=0)return 0;
   var room=dayCap()-todayEarned();if(room<=0)return 0;
-  var total=coinFrac()+n*coinMult();
+  var total=coinFrac()+n*coinMult()*coinSubjectMult();
   var give=Math.floor(total+1e-9),frac=total-give;
   if(give>room){give=room;frac=0;}
   storeSet("kk-coin-frac",String(Math.round(frac*10000)/10000));
@@ -1606,7 +1607,7 @@ function openSettings(){
   var g=goal();
   var m=document.createElement("div");m.className="coin-modal";
   m.innerHTML='<div class="coin-box"><h3>🪙 깡코인 부모 설정</h3>'
-    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 보상은 부모님과 약속해서 주는 거예요. 학년에 따라 적립 배율이 달라요 (1~2학년 1배 · 3~4학년 1.3배 · 5~6학년·성인 1.6배, 하루 최대 200/260/320개).</p>'
+    +'<p style="margin:0;color:#6b7889;font-weight:600;font-size:14px">목표를 정해두면 아이가 진행바를 보면서 모아요. 보상은 부모님과 약속해서 주는 거예요. 학년에 따라 적립 배율이 달라요 (1~2학년 1배 · 3~4학년 1.3배 · 5~6학년·성인 1.6배, 하루 최대 200/260/320개). 코딩·과학·한국사·끝말잇기·시계는 코인 절반이에요.</p>'
     +'<label>목표 코인 (개)<input type="number" id="coinGoalCoins" min="10" step="10" value="'+g.coins+'"></label>'
     +'<label>다 모으면 보상 (원)<input type="number" id="coinGoalWon" min="0" step="100" value="'+g.won+'"></label>'
     +'<button type="button" class="coin-save" id="coinSave">저장하기</button>'
